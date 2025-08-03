@@ -13,7 +13,9 @@ export class ReservationListComponent implements OnInit {
   constructor(private reservationService: ReservationService) {}
 
   ngOnInit(): void {
-    this.reservations = this.reservationService.getReservations();
+    this.reservationService.getReservations().subscribe((reservation) => {
+      this.reservations = reservation;
+    });
   }
   deleteReservation(id: string) {
     this.reservationService.deleteReservation(id);

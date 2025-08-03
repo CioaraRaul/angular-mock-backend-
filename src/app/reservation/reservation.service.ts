@@ -1,21 +1,21 @@
 import { Injectable } from '@angular/core';
 import { Reservation } from '../models/reservation';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ReservationService {
+  private apiUrl = 'http://localhost:3001';
   private reservation: Reservation[] = [];
 
-  constructor() {
-    let savedReservations = localStorage.getItem('reservations');
-    this.reservation = savedReservations ? JSON.parse(savedReservations) : [];
-  }
+  constructor(private http: HttpClient) {}
 
   //crud
 
-  getReservations(): Reservation[] {
-    return this.reservation;
+  getReservations(): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`${this.apiUrl}/reservations`);
   }
 
   getReservation(id: string): Reservation | undefined {
@@ -26,19 +26,16 @@ export class ReservationService {
     reservation.id = Date.now().toString();
 
     this.reservation.push(reservation);
-    localStorage.setItem('reservations', JSON.stringify(this.reservation));
   }
 
   deleteReservation(id: string): void {
     let index = this.reservation.findIndex((res) => res.id === id);
     this.reservation.splice(index, 1);
-    localStorage.setItem('reservations', JSON.stringify(this.reservation));
   }
 
   updateReservation(id: string, updateReservation: Reservation): void {
     let index = this.reservation.findIndex((res) => res.id === id);
 
     this.reservation[index] = updateReservation;
-    localStorage.setItem('reservations', JSON.stringify(this.reservation));
   }
 }
