@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 })
 export class ReservationService {
   private apiUrl = 'http://localhost:3001';
+
   private reservation: Reservation[] = [];
 
   constructor(private http: HttpClient) {}
@@ -18,24 +19,25 @@ export class ReservationService {
     return this.http.get<Reservation[]>(`${this.apiUrl}/reservations`);
   }
 
-  getReservation(id: string): Reservation | undefined {
-    return this.reservation.find((res) => res.id === id);
+  getReservation(id: string): Observable<Reservation | undefined> {
+    return this.http.get<Reservation>(`${this.apiUrl}/reservations/${id}`);
   }
 
-  addReservation(reservation: Reservation): void {
-    reservation.id = Date.now().toString();
-
-    this.reservation.push(reservation);
+  addReservation(reservation: Reservation): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/reservations`, reservation);
   }
 
-  deleteReservation(id: string): void {
-    let index = this.reservation.findIndex((res) => res.id === id);
-    this.reservation.splice(index, 1);
+  deleteReservation(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/reservations/${id}`);
   }
 
-  updateReservation(id: string, updateReservation: Reservation): void {
-    let index = this.reservation.findIndex((res) => res.id === id);
-
-    this.reservation[index] = updateReservation;
+  updateReservation(
+    id: string,
+    updateReservation: Reservation
+  ): Observable<void> {
+    return this.http.put<void>(
+      `${this.apiUrl}/reservations/${id}`,
+      updateReservation
+    );
   }
 }
